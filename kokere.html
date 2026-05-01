@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FINUPP — Level Up Your Money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+  <!-- React 18 -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+  <!-- Babel standalone (JSX transform) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Framer Motion — exposes window.Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/framer-motion@10.18.0/dist/framer-motion.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #18181f;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f8;
+      --muted: #6b6b80;
+      --green: #00e87a;
+      --green2: #00b85f;
+      --blue: #4f8dff;
+      --purple: #8b5cf6;
+      --gold: #f5c842;
+      --red: #ff4d6a;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      letter-spacing: 0.3px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #root { height: 100%; display: flex; flex-direction: column; }
+    ::-webkit-scrollbar { width: 0; }
+    .font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+    @keyframes flicker {
+      0%,100% { transform: scaleY(1) rotate(-2deg); }
+      50%      { transform: scaleY(1.1) rotate(2deg); }
+    }
+    .fire { display: inline-block; animation: flicker 0.8s ease-in-out infinite; }
+
+    /* ── XP BAR ── */
+    .xp-bar-track {
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .xp-bar-fill {
+      border-radius: 99px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+      position: relative;
+    }
+    .xp-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+      border-radius: inherit;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+
+    .card-glow-green { box-shadow: 0 0 0 1px rgba(0,232,122,0.15), 0 8px 32px rgba(0,232,122,0.08); }
+    .card-glow-green:hover { box-shadow: 0 0 0 1px rgba(0,232,122,0.25), 0 12px 40px rgba(0,232,122,0.12); }
+    .card-glow-blue  { box-shadow: 0 0 0 1px rgba(79,141,255,0.15), 0 8px 32px rgba(79,141,255,0.08); }
+    .card-glow-blue:hover  { box-shadow: 0 0 0 1px rgba(79,141,255,0.25), 0 12px 40px rgba(79,141,255,0.12); }
+    .card-glow-gold  { box-shadow: 0 0 0 1px rgba(245,200,66,0.15), 0 8px 32px rgba(245,200,66,0.08); }
+    .card-glow-gold:hover  { box-shadow: 0 0 0 1px rgba(245,200,66,0.25), 0 12px 40px rgba(245,200,66,0.12); }
+    .card-glow-purple{ box-shadow: 0 0 0 1px rgba(139,92,246,0.15), 0 8px 32px rgba(139,92,246,0.08); }
+    .card-glow-purple:hover{ box-shadow: 0 0 0 1px rgba(139,92,246,0.25), 0 12px 40px rgba(139,92,246,0.12); }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), var(--green2));
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      border-radius: 14px;
+      padding: 14px 28px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(0,232,122,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover  { filter: brightness(1.05); }
+
+    /* ── SCENARIO OPTIONS ── */
+    .scenario-option {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      width: 100%;
+    }
+    .scenario-option:hover    { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.04); transform: translateY(-1px); }
+    .scenario-option.correct  { border-color: var(--green); background: rgba(0,232,122,0.08); box-shadow: 0 0 0 2px rgba(0,232,122,0.1); }
+    .scenario-option.wrong    { border-color: var(--red);   background: rgba(255,77,106,0.08);  box-shadow: 0 0 0 2px rgba(255,77,106,0.1); }
+    .scenario-option.disabled { pointer-events: none; opacity: 0.5; }
+
+    /* ── AVATAR ── */
+    .avatar {
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    /* ── FEED POST ── */
+    .feed-post {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 12px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .feed-post:hover { border-color: rgba(255,255,255,0.12); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+    .tag-pill {
+      font-size: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    /* ── STAT CARD ── */
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      flex: 1;
+      transition: all 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+    /* ── LEVEL BADGE ── */
+    .level-badge {
+      background: linear-gradient(135deg, #f5c842, #f59e0b);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(245,200,66,0.2);
+    }
+
+    /* ── LEARN CARD ── */
+    .learn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      margin-bottom: 12px;
+    }
+    .learn-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+
+    /* ── LEADERBOARD ── */
+    .leaderboard-row {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .leaderboard-row:hover { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); }
+    .leaderboard-row.user-row { border-color: rgba(245,200,66,0.4); background: rgba(245,200,66,0.06); }
+
+    /* ── ACHIEVEMENT ── */
+    .achievement-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+    .achievement-badge:hover { border-color: rgba(255,255,255,0.15); transform: translateX(4px); }
+
+    /* ── SCROLL & LAYOUT ── */
+    .scroll-area { overflow-y: auto; flex: 1; padding-bottom: 16px; scroll-behavior: smooth; }
+    .page-pad { padding: 0 16px; }
+
+    /* ── TAB BAR ── */
+    .tab-bar {
+      background: rgba(10,10,15,0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.4);
+    }
+
+    /* ── GLOW TEXT ── */
+    .glow-green  { text-shadow: 0 0 20px var(--green); }
+    .glow-gold   { text-shadow: 0 0 20px var(--gold); }
+    .glow-blue   { text-shadow: 0 0 20px var(--blue); }
+    .glow-purple { text-shadow: 0 0 20px var(--purple); }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ── Pull from global ── //
+const { useState, useEffect, useRef, useCallback } = React;
+
+// Framer Motion CDN exposes as window.Motion (not window.FramerMotion)
+const { motion, AnimatePresence } = window.Motion;
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const userData = {
+  name: "Adaeze Obi",
+  handle: "@adaeze_fin",
+  avatar: "AO",
+  level: 7,
+  frs: 8420,
+  xp: 3200,
+  xpMax: 5000,
+  streak: 14,
+  rank: 42,
+  badges: ["🔥 Streak Master", "💰 Budget Hero", "📈 Investor", "🏆 Top 50"],
+  stats: { scenarios: 47, accuracy: 82, savings: "₦340K", weeks: 6 },
+};
+
+const scenarios = [
+  {
+    id: 1, difficulty: "Medium", category: "Budgeting", xp: 150,
+    situation: "You earn ₦150,000/month. Rent ₦80,000, feeding ₦25,000, transport ₦15,000. A friend offers a 'guaranteed' investment at 50% monthly returns. What do you do?",
+    options: [
+      { id: "a", text: "Invest your entire savings immediately", score: -200 },
+      { id: "b", text: "Ignore it — classic Ponzi red flag", score: 150 },
+      { id: "c", text: "Research thoroughly before committing anything", score: 200 },
+      { id: "d", text: "Borrow money to invest even more", score: -300 },
+    ],
+    correct: "c",
+    feedback: {
+      correct: "Smart move! 50% monthly returns (600% annually) is a textbook Ponzi scheme. Due diligence always wins. Your ₦30K savings stays safe.",
+      wrong: "Guaranteed high returns = fraud. The SEC warns against unregistered investment schemes constantly. Never risk what you can't lose.",
+    },
+  },
+  {
+    id: 2, difficulty: "Easy", category: "Emergency Fund", xp: 100,
+    situation: "Salary just landed — ₦200,000. Zero savings. Car needs ₦45,000 in urgent repairs. What's your very first financial move this month?",
+    options: [
+      { id: "a", text: "Pay rent first — it's the most urgent", score: 80 },
+      { id: "b", text: "Build an emergency fund before spending on wants", score: 200 },
+      { id: "c", text: "Fix the car immediately — it's how I get to work", score: 100 },
+      { id: "d", text: "Treat yourself, you earned it this month", score: -100 },
+    ],
+    correct: "b",
+    feedback: {
+      correct: "Excellent! Emergency fund first always. Even ₦10K/month creates a safety net. Without savings, every surprise becomes a crisis.",
+      wrong: "Without savings, you're one surprise away from debt. Pay yourself first — even a small fund breaks the cycle.",
+    },
+  },
+  {
+    id: 3, difficulty: "Hard", category: "Investing", xp: 250,
+    situation: "You've saved ₦500,000 over 2 years. Inflation is at 28%. Your savings account yields just 8% interest. What's the most intelligent next step?",
+    options: [
+      { id: "a", text: "Keep it in savings — at least it's safe", score: -50 },
+      { id: "b", text: "Buy USD and hold them long term", score: 100 },
+      { id: "c", text: "Diversify: treasury bills, equities, and dollar assets", score: 250 },
+      { id: "d", text: "Put everything into crypto for max upside", score: -100 },
+    ],
+    correct: "c",
+    feedback: {
+      correct: "Outstanding! At 28% inflation, 8% savings means you're losing 20% real value yearly. Diversified investing is the only real defense.",
+      wrong: "Inflation silently destroys savings. ₦500K loses purchasing power every single month at 8% when inflation runs at 28%.",
+    },
+  },
+];
+
+const lessons = [
+  {
+    id: 1, title: "The 50/30/20 Rule", category: "Budgeting", readTime: "3 min", emoji: "💼",
+    gradFrom: "#4f8dff", gradTo: "#8b5cf6",
+    summary: "Allocate 50% needs, 30% wants, 20% savings — the foundation of financial stability.",
+    content: "The 50/30/20 rule divides your after-tax income into three buckets. Needs (50%): rent, food, utilities, transport. Wants (30%): dining out, subscriptions, entertainment. Savings (20%): emergency funds, investments, debt repayment.\n\nIn Nigeria's high-inflation environment, stretching savings to 25–30% when possible creates compounding advantages that pay off massively long-term."
+  },
+  {
+    id: 2, title: "Compound Interest", category: "Investing", readTime: "5 min", emoji: "📈",
+    gradFrom: "#00e87a", gradTo: "#00b8d4",
+    summary: "The 8th wonder of the world — money growing exponentially on itself over time.",
+    content: "Compound interest earns returns on your returns. ₦100,000 at 15% annually becomes ₦201,136 in 5 years — without adding a naira. In 20 years: ₦1,636,654.\n\nStarting at 25 vs 35 can mean the difference of ₦5M+ by retirement. ₦5,000/month invested consistently from age 25 can retire you comfortably by 55. Time is your most valuable asset."
+  },
+  {
+    id: 3, title: "Inflation & Purchasing Power", category: "Economics", readTime: "4 min", emoji: "🔥",
+    gradFrom: "#f5c842", gradTo: "#f97316",
+    summary: "Why your ₦100K buys less every year — and what to do about it.",
+    content: "At 28% inflation, ₦100,000 today buys only ₦78,125 worth of goods next year. After 3 years, your purchasing power drops to ₦48,877. After 5 years: just ₦38,000.\n\nBeat inflation by investing in assets growing faster than it: equities, real estate, dollar-denominated instruments, T-bills with competitive yields. Idle cash in a low-yield account is a slow guaranteed loss."
+  },
+  {
+    id: 4, title: "Emergency Fund Mastery", category: "Savings", readTime: "3 min", emoji: "🛡️",
+    gradFrom: "#8b5cf6", gradTo: "#ec4899",
+    summary: "Your financial shock absorber — 3 to 6 months of expenses, locked and ready.",
+    content: "Emergency funds prevent debt spirals. Target 3–6 months of essential expenses in a high-yield savings account or money market fund.\n\nFor Nigerian earners, that's roughly ₦150,000–₦500,000 depending on lifestyle. Start with ₦10,000 and automate monthly contributions. PiggyVest, Cowrywise, and Kuda offer competitive rates perfect for parking emergency cash."
+  },
+];
+
+const posts = [
+  {
+    id: 1,
+    user: { name: "Emeka Nwosu", handle: "@emeka_wealth", avatar: "EN", level: 12 },
+    time: "2h ago",
+    content: "Just hit Level 12 🔥 My FRS went from 4,200 to 8,900 in 3 months. The scenario training genuinely changed how I think about money. Started T-bills last month — earning 19% on idle cash!",
+    likes: 284, comments: 47, liked: false, tag: "Milestone"
+  },
+  {
+    id: 2,
+    user: { name: "Chidinma Eze", handle: "@chi_finance", avatar: "CE", level: 8 },
+    time: "4h ago",
+    content: "Hot take: Your biggest financial enemy isn't the economy. It's lifestyle inflation. Every raise I got, I upgraded my lifestyle. FINUPP made me see the pattern. Now I automate 30% of every salary increase straight to investments 💡",
+    likes: 512, comments: 89, liked: true, tag: "Mindset"
+  },
+  {
+    id: 3,
+    user: { name: "Tunde Adeleke", handle: "@tunde_inv", avatar: "TA", level: 15 },
+    time: "6h ago",
+    content: "Portfolio up 22% YTD. Breakdown: 40% equities (MTNN, Zenith, Dangote), 30% dollar assets, 20% T-bills, 10% BTC. Hitting ₦5M liquid by December at this rate 🎯",
+    likes: 891, comments: 134, liked: false, tag: "Portfolio"
+  },
+  {
+    id: 4,
+    user: { name: "Fatima Al-Hassan", handle: "@fatima_smart", avatar: "FA", level: 6 },
+    time: "8h ago",
+    content: "Scored 94% on today's budgeting scenario!! This time last year I didn't even know what an emergency fund was 🥹 Who else is grinding the daily scenarios?",
+    likes: 203, comments: 61, liked: false, tag: "Achievement"
+  },
+];
+
+const leaderboard = [
+  { rank: 1, name: "Tunde Adeleke", frs: 24200, avatar: "TA", level: 15 },
+  { rank: 2, name: "Emeka Nwosu",   frs: 19800, avatar: "EN", level: 12 },
+  { rank: 3, name: "Zara Oluwole",  frs: 17400, avatar: "ZO", level: 11 },
+  { rank: 4, name: "Chidinma Eze",  frs: 14200, avatar: "CE", level: 8  },
+  { rank: 5, name: "You",           frs:  8420, avatar: "AO", level: 7, isUser: true },
+];
+
+// ─── TAB CONFIG ───────────────────────────────────────────────────────────────
+const tabs = [
+  { id: "home",    label: "Home",    color: "#00e87a" },
+  { id: "play",    label: "Play",    color: "#ffffff" },
+  { id: "learn",   label: "Learn",   color: "#4f8dff" },
+  { id: "social",  label: "Social",  color: "#f5c842" },
+  { id: "profile", label: "Profile", color: "#8b5cf6" },
+];
+
+// ─── ICONS (inline SVG, no external deps) ─────────────────────────────────────
+function HomeIcon({ active, color }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10L21 12M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21C9 21 9 15 12 15C15 15 15 21 15 21M9 21H15"
+        stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function PlayIcon({ active, color }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke={active ? color : "#555"} strokeWidth="1.8"/>
+      <path d="M10 8.5L16 12L10 15.5V8.5Z" fill={active ? color : "#555"}/>
+    </svg>
+  );
+}
+function LearnIcon({ active, color }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinejoin="round"/>
+      <path d="M2 17L12 22L22 17" stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinejoin="round"/>
+      <path d="M2 12L12 17L22 12" stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function SocialIcon({ active, color }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="2" y="2" width="20" height="20" rx="5" stroke={active ? color : "#555"} strokeWidth="1.8"/>
+      <circle cx="8.5" cy="10.5" r="1.5" fill={active ? color : "#555"}/>
+      <circle cx="15.5" cy="10.5" r="1.5" fill={active ? color : "#555"}/>
+      <path d="M8 15.5C8 15.5 9.5 17.5 12 17.5C14.5 17.5 16 15.5 16 15.5"
+        stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>
+  );
+}
+function ProfileIcon({ active, color }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21"
+        stroke={active ? color : "#555"} strokeWidth="1.8" strokeLinecap="round"/>
+      <circle cx="12" cy="7" r="4" stroke={active ? color : "#555"} strokeWidth="1.8"/>
+    </svg>
+  );
+}
+
+const TAB_ICONS = { home: HomeIcon, play: PlayIcon, learn: LearnIcon, social: SocialIcon, profile: ProfileIcon };
+
+// ─── SHARED COMPONENTS ────────────────────────────────────────────────────────
+function XPBar({ current, max, color }) {
+  const pct = Math.min(100, (current / max) * 100);
+  return (
+    <div className="xp-bar-track" style={{ height: 6 }}>
+      <motion.div
+        className="xp-bar-fill"
+        initial={{ width: 0 }}
+        animate={{ width: `${pct}%` }}
+        transition={{ duration: 1.2, ease: [0.4, 0, 0.2, 1] }}
+        style={{ height: '100%', background: `linear-gradient(90deg, ${color}, ${color}aa)`,
+          boxShadow: `0 0 12px ${color}80` }}
+      />
+    </div>
+  );
+}
+
+function Avatar({ initials, size = 42, gradient }) {
+  const g = gradient || "linear-gradient(135deg, #4f8dff, #8b5cf6)";
+  return (
+    <div className="avatar" style={{ width: size, height: size, background: g, fontSize: size * 0.32,
+      color: '#fff', flexShrink: 0 }}>
+      {initials}
+    </div>
+  );
+}
+
+// ─── HOME ─────────────────────────────────────────────────────────────────────
+function HomePage({ onPlayToday }) {
+  return (
+    <div className="scroll-area page-pad" style={{ paddingTop: 24 }}>
+
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
+          <div>
+            <p style={{ color: 'var(--muted)', fontSize: 13, fontFamily: 'Syne', marginBottom: 4 }}>Good morning 👋</p>
+            <h1 className="font-display" style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em' }}>Adaeze</h1>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+              padding: '8px 14px', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span className="fire">🔥</span>
+              <span className="font-display" style={{ fontSize: 15, fontWeight: 700, color: '#ff9500' }}>{userData.streak}</span>
+            </div>
+            <Avatar initials={userData.avatar} size={42} gradient="linear-gradient(135deg,#00e87a,#4f8dff)" />
+          </div>
+        </div>
+      </motion.div>
+
+      {/* FRS Score */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}>
+        <div className="card card-glow-green" style={{ padding: 24, marginBottom: 16, position: 'relative', overflow: 'hidden',
+          background: 'linear-gradient(135deg, rgba(0,232,122,0.08), rgba(0,184,95,0.06))' }}>
+          <div style={{ position: 'absolute', top: -40, right: -40, width: 160, height: 160,
+            background: 'radial-gradient(circle, rgba(0,232,122,0.15) 0%, transparent 70%)', borderRadius: '50%' }} />
+          <p style={{ color: 'var(--muted)', fontSize: 12, fontFamily: 'Syne', letterSpacing: '0.1em',
+            textTransform: 'uppercase', marginBottom: 8 }}>Financial Readiness Score</p>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginBottom: 16 }}>
+            <span className="font-display glow-green" style={{ fontSize: 56, fontWeight: 800, lineHeight: 1, color: 'var(--green)' }}>
+              {userData.frs.toLocaleString()}
+            </span>
+            <div style={{ marginBottom: 10 }}>
+              <div style={{ background: 'rgba(0,232,122,0.2)', color: 'var(--green)', fontSize: 11, fontFamily: 'Syne',
+                fontWeight: 700, padding: '4px 12px', borderRadius: 99, marginBottom: 4, border: '1px solid rgba(0,232,122,0.3)' }}>
+                +42 TODAY
+              </div>
+              <p style={{ color: 'var(--muted)', fontSize: 12 }}>Rank #{userData.rank} global</p>
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <span style={{ color: 'var(--muted)', fontSize: 12 }}>Level {userData.level} → {userData.level + 1}</span>
+              <span style={{ color: 'var(--green)', fontSize: 12, fontFamily: 'Syne', fontWeight: 700 }}>
+                {userData.xp.toLocaleString()} / {userData.xpMax.toLocaleString()} XP
+              </span>
+            </div>
+            <XPBar current={userData.xp} max={userData.xpMax} color="var(--green)" />
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Play Today Button */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
+        <button className="btn-primary" style={{ fontSize: 16, marginBottom: 16 }} onClick={onPlayToday}>
+          ⚡ Play Today's Scenarios
+        </button>
+      </motion.div>
+
+      {/* Stats Row */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+          {[
+            { label: 'Scenarios', value: userData.stats.scenarios, icon: '🎮' },
+            { label: 'Accuracy',  value: `${userData.stats.accuracy}%`, icon: '🎯' },
+            { label: 'Streak',    value: `${userData.streak}d`, icon: '🔥' },
+            { label: 'Weeks',     value: userData.stats.weeks, icon: '📅' },
+          ].map((s, i) => (
+            <motion.div key={s.label} className="stat-card" style={{ padding: '14px 10px', textAlign: 'center' }}
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
+              <div style={{ fontSize: 18, marginBottom: 4 }}>{s.icon}</div>
+              <div className="font-display" style={{ fontSize: 18, fontWeight: 800, marginBottom: 2 }}>{s.value}</div>
+              <div style={{ color: 'var(--muted)', fontSize: 11 }}>{s.label}</div>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Daily Challenge */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
+        <div className="card" style={{ padding: 20, marginBottom: 16, cursor: 'pointer',
+          background: 'linear-gradient(135deg, rgba(79,141,255,0.12), rgba(139,92,246,0.1))',
+          border: '1px solid rgba(79,141,255,0.25)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            <div>
+              <p style={{ color: '#4f8dff', fontSize: 11, fontFamily: 'Syne', fontWeight: 700,
+                letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Daily Challenge</p>
+              <p className="font-display" style={{ fontSize: 16, fontWeight: 700 }}>Financial Literacy Quiz</p>
+            </div>
+            <div style={{ background: 'rgba(79,141,255,0.2)', borderRadius: 12, padding: '8px 12px' }}>
+              <span style={{ fontSize: 22 }}>📚</span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+            <span style={{ background: 'rgba(79,141,255,0.2)', color: '#4f8dff', fontSize: 11, fontFamily: 'Syne',
+              fontWeight: 700, padding: '4px 12px', borderRadius: 99, border: '1px solid rgba(79,141,255,0.3)' }}>+200 XP</span>
+            <span style={{ background: 'rgba(245,200,66,0.15)', color: '#f5c842', fontSize: 11, fontFamily: 'Syne',
+              fontWeight: 700, padding: '4px 12px', borderRadius: 99, border: '1px solid rgba(245,200,66,0.3)' }}>5 Questions</span>
+          </div>
+          <div style={{ height: 1, background: 'var(--border)', marginBottom: 12 }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ color: 'var(--muted)', fontSize: 13 }}>Resets in 8h 42m</span>
+            <span style={{ color: '#4f8dff', fontSize: 13, fontFamily: 'Syne', fontWeight: 700 }}>Start →</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Leaderboard Peek */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.25 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700 }}>Leaderboard</h3>
+          <span style={{ color: '#f5c842', fontSize: 13, fontFamily: 'Syne', fontWeight: 600, cursor: 'pointer' }}>View All →</span>
+        </div>
+        {leaderboard.slice(0, 3).map((u, i) => (
+          <motion.div key={u.rank} className="leaderboard-row"
+            initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.05 }}
+            style={u.isUser ? { borderColor: 'rgba(245,200,66,0.4)', background: 'rgba(245,200,66,0.06)' } : {}}>
+            <div className="font-display" style={{ width: 28, fontWeight: 800, fontSize: 15 }}>
+              {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}
+            </div>
+            <Avatar initials={u.avatar} size={36}
+              gradient={`linear-gradient(135deg, ${['#00e87a','#4f8dff','#f5c842'][i]}, ${['#4f8dff','#8b5cf6','#f97316'][i]})`} />
+            <div style={{ flex: 1 }}>
+              <p style={{ fontSize: 14, fontWeight: 600, color: u.isUser ? '#f5c842' : 'var(--text)' }}>{u.name}</p>
+              <p style={{ color: 'var(--muted)', fontSize: 12 }}>Level {u.level}</p>
+            </div>
+            <div className="font-display" style={{ fontSize: 15, fontWeight: 800, color: u.isUser ? '#f5c842' : 'var(--green)' }}>
+              {u.frs.toLocaleString()}
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+      <div style={{ height: 32 }} />
+    </div>
+  );
+}
+
+// ─── PLAY PAGE ────────────────────────────────────────────────────────────────
+function PlayPage() {
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [score, setScore] = useState(0);
+  const [completed, setCompleted] = useState([]);
+  const scenario = scenarios[scenarioIdx];
+
+  const handleSelect = (optId) => {
+    if (selected) return;
+    setSelected(optId);
+    const opt = scenario.options.find(o => o.id === optId);
+    setScore(s => s + (opt.score > 0 ? opt.score : 0));
+    setTimeout(() => setShowFeedback(true), 400);
+  };
+
+  const handleNext = () => {
+    setCompleted(c => [...c, scenarioIdx]);
+    if (scenarioIdx < scenarios.length - 1) {
+      setScenarioIdx(i => i + 1);
+      setSelected(null);
+      setShowFeedback(false);
+    }
+  };
+
+  const isCorrect = selected === scenario.correct;
+  const allDone = completed.length >= scenarios.length;
+
+  if (allDone) {
+    return (
+      <div className="scroll-area page-pad" style={{ display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center' }}>
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 15 }}>
+          <div style={{ fontSize: 72, marginBottom: 20 }}>🎉</div>
+          <h2 className="font-display" style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>Session Complete!</h2>
+          <p style={{ color: 'var(--muted)', marginBottom: 24, fontSize: 15 }}>You crushed today's scenarios</p>
+          <div className="card card-glow-green" style={{ padding: 24, marginBottom: 24,
+            background: 'linear-gradient(135deg, rgba(0,232,122,0.12), rgba(0,184,95,0.08))' }}>
+            <div className="font-display glow-green" style={{ fontSize: 48, fontWeight: 800, color: 'var(--green)', marginBottom: 4 }}>
+              +{score}
+            </div>
+            <p style={{ color: 'var(--muted)' }}>XP Earned</p>
+          </div>
+          <button className="btn-primary" style={{ fontSize: 15 }}
+            onClick={() => { setScenarioIdx(0); setSelected(null); setShowFeedback(false); setCompleted([]); setScore(0); }}>
+            Play Again
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="scroll-area page-pad" style={{ paddingTop: 24 }}>
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+          <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800 }}>Today's Scenarios</h1>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {scenarios.map((_, i) => (
+              <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', transition: 'all 0.3s',
+                background: completed.includes(i) ? 'var(--green)' : i === scenarioIdx ? '#fff' : 'var(--border)',
+                boxShadow: completed.includes(i) ? '0 0 8px rgba(0,232,122,0.5)' :
+                  i === scenarioIdx ? '0 0 8px rgba(255,255,255,0.3)' : undefined }} />
+            ))}
+          </div>
+        </div>
+      </motion.div>
+
+      <AnimatePresence mode="wait">
+        <motion.div key={scenario.id}
+          initial={{ opacity: 0, x: 50, scale: 0.97 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: -50, scale: 0.97 }}
+          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}>
+
+          {/* Scenario card */}
+          <div className="card" style={{ padding: 24, marginBottom: 16,
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
+            border: '1px solid rgba(255,255,255,0.12)' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+              <span style={{
+                background: scenario.difficulty === 'Easy' ? 'rgba(0,232,122,0.15)' : scenario.difficulty === 'Medium' ? 'rgba(245,200,66,0.15)' : 'rgba(255,77,106,0.15)',
+                color: scenario.difficulty === 'Easy' ? 'var(--green)' : scenario.difficulty === 'Medium' ? '#f5c842' : 'var(--red)',
+                fontSize: 11, fontFamily: 'Syne', fontWeight: 700, padding: '4px 12px', borderRadius: 99,
+                border: `1px solid ${scenario.difficulty === 'Easy' ? 'rgba(0,232,122,0.3)' : scenario.difficulty === 'Medium' ? 'rgba(245,200,66,0.3)' : 'rgba(255,77,106,0.3)'}`
+              }}>{scenario.difficulty}</span>
+              <span style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--muted)', fontSize: 11,
+                fontFamily: 'Syne', fontWeight: 600, padding: '4px 12px', borderRadius: 99 }}>{scenario.category}</span>
+              <span style={{ background: 'rgba(79,141,255,0.15)', color: '#4f8dff', fontSize: 11, fontFamily: 'Syne',
+                fontWeight: 700, padding: '4px 12px', borderRadius: 99, marginLeft: 'auto',
+                border: '1px solid rgba(79,141,255,0.3)' }}>+{scenario.xp} XP</span>
+            </div>
+            <p style={{ fontSize: 16, lineHeight: 1.75 }}>{scenario.situation}</p>
+          </div>
+
+          {/* Options */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
+            {scenario.options.map((opt, i) => {
+              const isThis = selected === opt.id;
+              const correct = opt.id === scenario.correct;
+              let cls = 'scenario-option';
+              if (selected) {
+                if (correct) cls += ' correct';
+                else if (isThis && !correct) cls += ' wrong';
+                else cls += ' disabled';
+              }
+              return (
+                <motion.button key={opt.id} className={cls}
+                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}
+                  onClick={() => handleSelect(opt.id)}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span className="font-display" style={{ width: 24, height: 24, borderRadius: '50%',
+                      background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 12, fontWeight: 700, flexShrink: 0,
+                      color: selected && correct ? 'var(--green)' : selected && isThis && !correct ? 'var(--red)' : 'var(--muted)',
+                      border: `2px solid ${selected && correct ? 'var(--green)' : selected && isThis && !correct ? 'var(--red)' : 'transparent'}` }}>
+                      {opt.id.toUpperCase()}
+                    </span>
+                    <span style={{ fontSize: 14, lineHeight: 1.5 }}>{opt.text}</span>
+                    {selected && correct && <motion.span style={{ marginLeft: 'auto', fontSize: 18 }} initial={{ scale: 0 }} animate={{ scale: 1 }}>✓</motion.span>}
+                    {selected && isThis && !correct && <motion.span style={{ marginLeft: 'auto', fontSize: 18 }} initial={{ scale: 0 }} animate={{ scale: 1 }}>✗</motion.span>}
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Feedback */}
+          <AnimatePresence>
+            {showFeedback && (
+              <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                style={{ background: isCorrect ? 'rgba(0,232,122,0.12)' : 'rgba(255,77,106,0.12)',
+                  border: `1.5px solid ${isCorrect ? 'rgba(0,232,122,0.3)' : 'rgba(255,77,106,0.3)'}`,
+                  borderRadius: 16, padding: 18, marginBottom: 16 }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <span style={{ fontSize: 20, flexShrink: 0 }}>{isCorrect ? '🎯' : '💡'}</span>
+                  <div>
+                    <p className="font-display" style={{ fontSize: 14, fontWeight: 700, marginBottom: 6,
+                      color: isCorrect ? 'var(--green)' : 'var(--red)' }}>
+                      {isCorrect ? `+${scenario.xp} XP Earned!` : 'Not quite right'}
+                    </p>
+                    <p style={{ color: 'var(--muted)', fontSize: 13, lineHeight: 1.7 }}>
+                      {isCorrect ? scenario.feedback.correct : scenario.feedback.wrong}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {showFeedback && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <button className="btn-primary" style={{ fontSize: 15 }} onClick={handleNext}>
+                {scenarioIdx < scenarios.length - 1 ? 'Next Scenario →' : 'Finish Session 🎉'}
+              </button>
+            </motion.div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+      <div style={{ height: 32 }} />
+    </div>
+  );
+}
+
+// ─── LEARN PAGE ───────────────────────────────────────────────────────────────
+function LearnPage() {
+  const [expanded, setExpanded] = useState(null);
+
+  return (
+    <div className="scroll-area page-pad" style={{ paddingTop: 24 }}>
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>Learn</h1>
+        <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>Master the fundamentals. Build lasting wealth.</p>
+      </motion.div>
+
+      {/* Featured */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+        <div style={{ background: 'linear-gradient(135deg, #1a1a2e, #16213e)', border: '1.5px solid rgba(79,141,255,0.25)',
+          borderRadius: 20, padding: 24, marginBottom: 20, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120,
+            background: 'radial-gradient(circle, rgba(79,141,255,0.25) 0%, transparent 70%)', borderRadius: '50%' }} />
+          <div style={{ background: 'rgba(79,141,255,0.2)', width: 48, height: 48, borderRadius: 14,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 14,
+            border: '1px solid rgba(79,141,255,0.3)' }}>📊</div>
+          <p style={{ color: '#4f8dff', fontSize: 11, fontFamily: 'Syne', fontWeight: 700,
+            letterSpacing: '0.1em', marginBottom: 6 }}>FEATURED COURSE</p>
+          <h3 className="font-display" style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>Personal Finance Fundamentals</h3>
+          <p style={{ color: 'var(--muted)', fontSize: 13, lineHeight: 1.65, marginBottom: 16 }}>
+            A complete 4-module course covering budgeting, investing, inflation, and emergency funds.
+          </p>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <span style={{ background: 'rgba(0,232,122,0.15)', color: 'var(--green)', fontSize: 11, fontFamily: 'Syne',
+              fontWeight: 700, padding: '4px 12px', borderRadius: 99, border: '1px solid rgba(0,232,122,0.3)' }}>4 Lessons</span>
+            <span style={{ background: 'rgba(245,200,66,0.15)', color: '#f5c842', fontSize: 11, fontFamily: 'Syne',
+              fontWeight: 700, padding: '4px 12px', borderRadius: 99, border: '1px solid rgba(245,200,66,0.3)' }}>+600 XP</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Lessons */}
+      <h3 className="font-display" style={{ fontSize: 15, fontWeight: 700, marginBottom: 14, color: 'var(--muted)' }}>ALL LESSONS</h3>
+      {lessons.map((lesson, i) => (
+        <motion.div key={lesson.id} className="learn-card"
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06 }}
+          onClick={() => setExpanded(expanded === lesson.id ? null : lesson.id)}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 18 }}>
+            <div style={{ width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+              background: `linear-gradient(135deg, ${lesson.gradFrom}, ${lesson.gradTo})`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22,
+              boxShadow: `0 4px 12px ${lesson.gradFrom}40` }}>
+              {lesson.emoji}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                <p className="font-display" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>{lesson.title}</p>
+                <motion.span style={{ color: 'var(--muted)', fontSize: 16, flexShrink: 0 }}
+                  animate={{ rotate: expanded === lesson.id ? 180 : 0 }}>▾</motion.span>
+              </div>
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <span style={{ background: 'var(--surface2)', color: 'var(--muted)', fontSize: 11,
+                  padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.06)' }}>{lesson.category}</span>
+                <span style={{ color: 'var(--muted)', fontSize: 12 }}>· {lesson.readTime}</span>
+              </div>
+            </div>
+          </div>
+          <AnimatePresence>
+            {expanded === lesson.id && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                style={{ overflow: 'hidden' }}>
+                <div style={{ padding: '0 18px 18px', borderTop: '1px solid var(--border)', paddingTop: 18 }}>
+                  <p style={{ fontSize: 14, lineHeight: 1.85, color: '#c8c8d8', marginBottom: 16, whiteSpace: 'pre-line' }}>
+                    {lesson.content}
+                  </p>
+                  <button style={{ background: `linear-gradient(135deg, ${lesson.gradFrom}, ${lesson.gradTo})`,
+                    color: '#fff', fontFamily: 'Syne', fontWeight: 700, fontSize: 13, padding: '10px 20px',
+                    borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: `0 4px 12px ${lesson.gradFrom}40` }}>
+                    Mark as Read · +100 XP
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      ))}
+      <div style={{ height: 32 }} />
+    </div>
+  );
+}
+
+// ─── SOCIAL PAGE ──────────────────────────────────────────────────────────────
+function SocialPage() {
+  const [postLikes, setPostLikes] = useState(posts.map(p => ({ liked: p.liked, count: p.likes })));
+
+  const toggleLike = (i) => {
+    setPostLikes(prev => prev.map((p, idx) => idx === i
+      ? { liked: !p.liked, count: p.liked ? p.count - 1 : p.count + 1 }
+      : p
+    ));
+  };
+
+  const tagColors = { Milestone: '#00e87a', Mindset: '#8b5cf6', Portfolio: '#f5c842', Achievement: '#4f8dff' };
+  const avatarGrads = [
+    'linear-gradient(135deg,#4f8dff,#8b5cf6)',
+    'linear-gradient(135deg,#f5c842,#f97316)',
+    'linear-gradient(135deg,#00e87a,#4f8dff)',
+    'linear-gradient(135deg,#ec4899,#8b5cf6)'
+  ];
+
+  return (
+    <div className="scroll-area page-pad" style={{ paddingTop: 24 }}>
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+          <div>
+            <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800 }}>Community</h1>
+            <p style={{ color: 'var(--muted)', fontSize: 13 }}>1,284 members online</p>
+          </div>
+          <button style={{ background: 'linear-gradient(135deg, #f5c842, #f97316)', color: '#000',
+            fontFamily: 'Syne', fontWeight: 700, fontSize: 13, padding: '10px 18px',
+            borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 4px 16px rgba(245,200,66,0.3)' }}>
+            + Post
+          </button>
+        </div>
+      </motion.div>
+
+      {/* Stories */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', marginBottom: 20, paddingBottom: 4 }}>
+          {['Your Story', 'Emeka', 'Chidinma', 'Tunde', 'Fatima', 'Kola', 'Ngozi'].map((name, i) => (
+            <div key={name} style={{ flexShrink: 0, textAlign: 'center' }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%',
+                background: i === 0 ? 'var(--surface2)' : avatarGrads[i % 4],
+                border: i === 0 ? '2px dashed var(--border)' : '3px solid #f5c842',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: i === 0 ? 22 : 14, fontFamily: 'Syne', fontWeight: 700,
+                marginBottom: 6, cursor: 'pointer', color: '#fff' }}>
+                {i === 0 ? '+' : name.slice(0, 2).toUpperCase()}
+              </div>
+              <p style={{ color: 'var(--muted)', fontSize: 11, maxWidth: 52,
+                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</p>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Posts */}
+      {posts.map((post, i) => (
+        <motion.div key={post.id} className="feed-post"
+          initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.07 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <Avatar initials={post.user.avatar} size={40} gradient={avatarGrads[i % 4]} />
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <p style={{ fontSize: 14, fontWeight: 600 }}>{post.user.name}</p>
+                  <span className="level-badge">Lv.{post.user.level}</span>
+                </div>
+                <p style={{ color: 'var(--muted)', fontSize: 12 }}>{post.user.handle} · {post.time}</p>
+              </div>
+            </div>
+            <span className="tag-pill" style={{
+              background: `${tagColors[post.tag]}22`,
+              color: tagColors[post.tag],
+              border: `1px solid ${tagColors[post.tag]}40`
+            }}>{post.tag}</span>
+          </div>
+          <p style={{ fontSize: 14, lineHeight: 1.75, color: '#d0d0e0', marginBottom: 14 }}>{post.content}</p>
+          <div style={{ height: 1, background: 'var(--border)', marginBottom: 12 }} />
+          <div style={{ display: 'flex', gap: 20 }}>
+            <motion.button
+              style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none',
+                cursor: 'pointer', color: postLikes[i].liked ? '#ff4d6a' : 'var(--muted)', padding: 0 }}
+              whileTap={{ scale: 1.2 }}
+              onClick={() => toggleLike(i)}>
+              <span style={{ fontSize: 18 }}>{postLikes[i].liked ? '❤️' : '🤍'}</span>
+              <span style={{ fontSize: 13, fontFamily: 'Syne', fontWeight: 600 }}>{postLikes[i].count.toLocaleString()}</span>
+            </motion.button>
+            <button style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none',
+              cursor: 'pointer', color: 'var(--muted)', padding: 0 }}>
+              <span style={{ fontSize: 18 }}>💬</span>
+              <span style={{ fontSize: 13, fontFamily: 'Syne', fontWeight: 600 }}>{post.comments}</span>
+            </button>
+            <button style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none',
+              cursor: 'pointer', color: 'var(--muted)', padding: 0, marginLeft: 'auto' }}>
+              <span style={{ fontSize: 18 }}>↗️</span>
+            </button>
+          </div>
+        </motion.div>
+      ))}
+      <div style={{ height: 32 }} />
+    </div>
+  );
+}
+
+// ─── PROFILE PAGE ─────────────────────────────────────────────────────────────
+function ProfilePage() {
+  return (
+    <div className="scroll-area page-pad" style={{ paddingTop: 24 }}>
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}>
+        <div style={{ position: 'relative', marginBottom: 24 }}>
+          <div style={{ height: 90, borderRadius: 20, marginBottom: -36,
+            background: 'linear-gradient(135deg, rgba(139,92,246,0.15), rgba(79,141,255,0.12))',
+            border: '1.5px solid rgba(139,92,246,0.25)', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', inset: 0,
+              background: 'radial-gradient(ellipse at 30% 50%, rgba(139,92,246,0.2) 0%, transparent 60%)' }} />
+          </div>
+          <div style={{ padding: '0 20px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <div style={{ position: 'relative' }}>
+              <Avatar initials={userData.avatar} size={72} gradient="linear-gradient(135deg,#8b5cf6,#4f8dff)" />
+              <div style={{ position: 'absolute', bottom: 2, right: 2, width: 20, height: 20,
+                background: 'var(--green)', borderRadius: '50%', border: '3px solid var(--bg)',
+                boxShadow: '0 0 8px rgba(0,232,122,0.5)' }} />
+            </div>
+            <button style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)',
+              fontFamily: 'Syne', fontWeight: 600, fontSize: 13, padding: '9px 18px',
+              borderRadius: 12, cursor: 'pointer', marginBottom: 4 }}>
+              Edit Profile
+            </button>
+          </div>
+        </div>
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+            <h2 className="font-display" style={{ fontSize: 22, fontWeight: 800 }}>{userData.name}</h2>
+            <span className="level-badge" style={{ fontSize: 12, padding: '4px 12px' }}>Level {userData.level}</span>
+          </div>
+          <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 10 }}>{userData.handle}</p>
+          <p style={{ color: '#c8c8d8', fontSize: 14, lineHeight: 1.7 }}>
+            Obsessed with compound interest and financial freedom 🚀 Building wealth, one decision at a time.
+          </p>
+        </div>
+      </motion.div>
+
+      {/* FRS Card */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+        <div className="card card-glow-purple" style={{ padding: 20, marginBottom: 16,
+          background: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(79,141,255,0.08))' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div>
+              <p style={{ color: 'var(--muted)', fontSize: 11, fontFamily: 'Syne', letterSpacing: '0.1em',
+                textTransform: 'uppercase', marginBottom: 4 }}>FRS Score</p>
+              <div className="font-display" style={{ fontSize: 36, fontWeight: 800, color: '#8b5cf6' }}>
+                {userData.frs.toLocaleString()}
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <p style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 4 }}>Global Rank</p>
+              <div className="font-display glow-gold" style={{ fontSize: 28, fontWeight: 800, color: '#f5c842' }}>
+                #{userData.rank}
+              </div>
+            </div>
+          </div>
+          <XPBar current={userData.xp} max={userData.xpMax} color="#8b5cf6" />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+            <span style={{ color: 'var(--muted)', fontSize: 12 }}>Level {userData.level}</span>
+            <span style={{ color: '#8b5cf6', fontSize: 12, fontFamily: 'Syne', fontWeight: 600 }}>
+              {userData.xpMax - userData.xp} XP to Level {userData.level + 1}
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Stats */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+          {[
+            { label: 'Scenarios', value: userData.stats.scenarios, color: '#8b5cf6' },
+            { label: 'Accuracy',  value: `${userData.stats.accuracy}%`, color: 'var(--green)' },
+            { label: 'Streak',    value: `${userData.streak}d`, color: '#f97316' },
+            { label: 'Weeks',     value: userData.stats.weeks, color: '#4f8dff' },
+          ].map(s => (
+            <div key={s.label} className="stat-card" style={{ padding: '16px 10px', textAlign: 'center' }}>
+              <div className="font-display" style={{ fontSize: 22, fontWeight: 800, color: s.color, marginBottom: 4 }}>{s.value}</div>
+              <div style={{ color: 'var(--muted)', fontSize: 11 }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Achievements */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+        <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Achievements</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+          {userData.badges.map((badge, i) => (
+            <motion.div key={badge} className="achievement-badge"
+              initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
+              <span style={{ fontSize: 20 }}>{badge.split(' ')[0]}</span>
+              <span style={{ fontSize: 14, color: '#c8c8d8' }}>{badge.split(' ').slice(1).join(' ')}</span>
+              <div style={{ marginLeft: 'auto', width: 8, height: 8, borderRadius: '50%',
+                background: ['var(--green)','#f5c842','#4f8dff','#8b5cf6'][i] }} />
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Leaderboard */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <h3 className="font-display" style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Global Rankings</h3>
+        {leaderboard.map((u, i) => (
+          <motion.div key={u.rank} className={`leaderboard-row${u.isUser ? ' user-row' : ''}`}
+            initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.04 }}
+            style={u.isUser ? { borderColor: 'rgba(245,200,66,0.4)', background: 'rgba(245,200,66,0.06)' } : {}}>
+            <div className="font-display" style={{ width: 30, fontWeight: 800, fontSize: 14,
+              color: i === 0 ? '#f5c842' : i === 1 ? '#c0c0c0' : i === 2 ? '#cd7f32' : u.isUser ? '#f5c842' : 'var(--muted)' }}>
+              {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${u.rank}`}
+            </div>
+            <Avatar initials={u.avatar} size={36}
+              gradient={`linear-gradient(135deg, ${['#00e87a','#4f8dff','#f5c842','#8b5cf6','#f97316'][i % 5]}, ${['#4f8dff','#8b5cf6','#f97316','#ec4899','#f5c842'][i % 5]})`} />
+            <div style={{ flex: 1 }}>
+              <p style={{ fontSize: 14, fontWeight: u.isUser ? 700 : 500, color: u.isUser ? '#f5c842' : 'var(--text)' }}>{u.name}</p>
+              <p style={{ color: 'var(--muted)', fontSize: 12 }}>Level {u.level}</p>
+            </div>
+            <div className="font-display" style={{ fontSize: 15, fontWeight: 800, color: u.isUser ? '#f5c842' : 'var(--green)' }}>
+              {u.frs.toLocaleString()}
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+      <div style={{ height: 32 }} />
+    </div>
+  );
+}
+
+// ─── ROOT APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [activeTab, setActiveTab] = useState("home");
+
+  const currentTab = tabs.find(t => t.id === activeTab);
+
+  const pages = {
+    home:    <HomePage onPlayToday={() => setActiveTab('play')} />,
+    play:    <PlayPage />,
+    learn:   <LearnPage />,
+    social:  <SocialPage />,
+    profile: <ProfilePage />,
+  };
+
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column',
+      maxWidth: 430, margin: '0 auto', position: 'relative', overflow: 'hidden' }}>
+
+      {/* Per-tab background glow */}
+      <motion.div
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
+        animate={{ background: `radial-gradient(ellipse at 50% -10%, ${currentTab.color}18 0%, transparent 60%)` }}
+        transition={{ duration: 0.6, ease: 'easeInOut' }}
+      />
+
+      {/* Page area */}
+      <div style={{ flex: 1, overflow: 'hidden', position: 'relative', zIndex: 1 }}>
+        <AnimatePresence mode="wait">
+          <motion.div key={activeTab}
+            initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -16, filter: 'blur(4px)' }}
+            transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+            style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            {pages[activeTab]}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Bottom nav */}
+      <div className="tab-bar" style={{ zIndex: 10, position: 'relative' }}>
+        <div style={{ display: 'flex', padding: '8px 4px 20px' }}>
+          {tabs.map(tab => {
+            const active = tab.id === activeTab;
+            const Icon = TAB_ICONS[tab.id];
+            return (
+              <motion.button key={tab.id}
+                style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
+                  background: 'none', border: 'none', cursor: 'pointer', padding: '8px 0', position: 'relative' }}
+                onClick={() => setActiveTab(tab.id)}
+                whileTap={{ scale: 0.88 }}>
+                {active && (
+                  <motion.div layoutId="tab-indicator"
+                    style={{ position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
+                      width: 24, height: 2.5, borderRadius: 2,
+                      background: tab.color, boxShadow: `0 0 12px ${tab.color}` }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  />
+                )}
+                <motion.div
+                  animate={{ scale: active ? 1.1 : 1, y: active ? -1 : 0 }}
+                  transition={{ duration: 0.2 }}>
+                  <Icon active={active} color={tab.color} />
+                </motion.div>
+                <motion.span className="font-display"
+                  style={{ fontSize: 10, fontWeight: active ? 700 : 500,
+                    color: active ? tab.color : 'var(--muted)', letterSpacing: '0.01em' }}
+                  animate={{ opacity: active ? 1 : 0.6 }}>
+                  {tab.label}
+                </motion.span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
